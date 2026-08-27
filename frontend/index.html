@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay AI Risk Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    
+    <!-- Top Verdict Row -->
+    <header class="verdict-row">
+        <div class="brand">
+            <div class="logo-glow"></div>
+            <h1>FIN-AI <span>RISK</span></h1>
+        </div>
+        <div class="verdict-kpis">
+            <div class="kpi-box">
+                <span class="kpi-label">TOTAL ALERTS</span>
+                <span class="kpi-value" id="totalTxns">—</span>
+            </div>
+            <div class="kpi-box high-risk">
+                <span class="kpi-label">CRITICAL THREATS</span>
+                <span class="kpi-value alert-text" id="fraudCount">—</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-label">AI CONFIDENCE (AUC)</span>
+                <span class="kpi-value" id="modelAuc">—</span>
+            </div>
+            <div class="kpi-box status-active">
+                <div class="pulse-ring"></div>
+                <span class="kpi-label">LIVE RADAR</span>
+                <span class="kpi-value">ACTIVE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Layout -->
+    <main class="dashboard-layout">
+        
+        <!-- Left/Center Column: Work Queue & Radar -->
+        <div class="operational-view">
+            
+            <div class="radar-section glass-panel">
+                <div class="panel-header">
+                    <h2>LIVE FRAUD RADAR</h2>
+                    <span class="badge">Real-time</span>
+                </div>
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <canvas id="riskDistChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="fraudPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="queue-section glass-panel">
+                <div class="panel-header">
+                    <h2>EXCEPTION WORK QUEUE</h2>
+                    <p class="subtitle">Select a transaction for AI analysis</p>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID / ENTITY</th>
+                                <th>AMOUNT (USD)</th>
+                                <th>RISK SCORE</th>
+                                <th>FLAG TYPE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txnTableBody">
+                            <tr><td colspan="5" class="loading-state"><div class="spinner"></div> Syncing node...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: AI Copilot -->
+        <aside class="ai-copilot glass-panel">
+            <div class="copilot-header">
+                <div class="ai-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div>
+                    <h2>GENERATIVE AI COPILOT</h2>
+                    <span class="powered-by">Powered by Gemini</span>
+                </div>
+            </div>
+
+            <div id="copilotEmptyState" class="copilot-empty">
+                <div class="empty-icon">⚡</div>
+                <p>Select a transaction from the queue to generate an AI risk explanation.</p>
+            </div>
+
+            <div id="copilotContent" class="copilot-content" style="display: none;">
+                
+                <div class="copilot-card alert-card" id="copilotAlertHeader">
+                    <div class="alert-title">ANALYSIS COMPLETE</div>
+                    <div class="risk-score-display">
+                        <span id="explainScore">—</span><span class="out-of">/ 100</span>
+                    </div>
+                    <div class="risk-meter">
+                        <div class="risk-meter-fill" id="riskMeterFill" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="copilot-card">
+                    <h3>AI SUMMARY</h3>
+                    <div class="explanation-text" id="explainContent">
+                        Generating intelligence...
+                    </div>
+                </div>
+
+                <div class="action-zone">
+                    <button class="btn btn-decline">DECLINE</button>
+                    <button class="btn btn-approve">APPROVE</button>
+                </div>
+            </div>
+            
+            <div class="checker-section" style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem;">
+                <h3>MANUAL INJECTION</h3>
+                <form id="checkerForm">
+                    <div class="form-group">
+                        <label>AMOUNT ($)</label>
+                        <input type="number" id="inputAmount" step="0.01" value="149.62" required>
+                    </div>
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label>TIME (s)</label>
+                        <input type="number" id="inputTime" value="0" required>
+                    </div>
+                    <button type="submit" class="btn btn-scan">RUN SCAN</button>
+                </form>
+                <div id="checkerResult" class="checker-result" style="display:none; margin-top: 1rem;"></div>
+            </div>
+        </aside>
+
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+/* ═══════════════════════════════════════════════════════════
+   Razorpay AI Risk Analyzer — High-End Fraud Dashboard
+   Aesthetic: "Editorial Calm" - High contrast, deep blacks, glass
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Variables & Tokens ────────────────────────────────── */
+:root {
+    --bg-void: #030712;
+    --bg-panel: rgba(255, 255, 255, 0.02);
+    --border-glass: rgba(255, 255, 255, 0.06);
+    --border-highlight: rgba(255, 255, 255, 0.15);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #475569;
+    
+    --brand-cyan: #06b6d4;
+    --brand-cyan-glow: rgba(6, 182, 212, 0.4);
+    --alert-red: #e11d48;
+    --alert-red-glow: rgba(225, 29, 72, 0.4);
+    --safe-green: #10b981;
+    --warn-yellow: #f59e0b;
+    
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+/* ─── Reset & Base ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Cinematic Background Glow */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; height: 100vh;
+    background: radial-gradient(circle at 15% 30%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 85% 70%, rgba(225, 29, 72, 0.03) 0%, transparent 40%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.glass-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+}
+
+/* ─── Top Verdict Row ───────────────────────────────────── */
+.verdict-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border-glass);
+    background: rgba(3, 7, 18, 0.8);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-glow {
+    width: 12px;
+    height: 12px;
+    background: var(--brand-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--brand-cyan-glow);
+}
+
+.brand h1 {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+}
+
+.brand span {
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.verdict-kpis {
+    display: flex;
+    gap: 24px;
+}
+
+.kpi-box {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 16px;
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    min-width: 140px;
+}
+
+.kpi-box.high-risk {
+    border-color: rgba(225, 29, 72, 0.3);
+    background: rgba(225, 29, 72, 0.05);
+}
+
+.kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.kpi-value {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.alert-text {
+    color: var(--alert-red);
+    text-shadow: 0 0 12px var(--alert-red-glow);
+}
+
+.status-active {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+}
+
+.pulse-ring {
+    width: 8px;
+    height: 8px;
+    background: var(--brand-cyan);
+    border-radius: 50%;
+    position: relative;
+}
+
+.pulse-ring::after {
+    content: '';
+    position: absolute;
+    top: -4px; left: -4px; right: -4px; bottom: -4px;
+    border: 1px solid var(--brand-cyan);
+    border-radius: 50%;
+    animation: pulseGlow 2s infinite ease-out;
+}
+
+@keyframes pulseGlow {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* ─── Main Dashboard Grid ───────────────────────────────── */
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 24px;
+    padding: 24px 32px;
+    flex: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.operational-view {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-glass);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.panel-header h2 {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+}
+
+.badge {
+    background: rgba(6, 182, 212, 0.1);
+    color: var(--brand-cyan);
+    border: 1px solid rgba(6, 182, 212, 0.2);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: auto;
+}
+
+/* ─── Radar Section ─────────────────────────────────────── */
+.charts-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    padding: 24px;
+    height: 300px;
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* ─── Queue Section ─────────────────────────────────────── */
+.table-container {
+    padding: 0;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead th {
+    text-align: left;
+    padding: 12px 24px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-glass);
+}
+
+tbody tr {
+    cursor: pointer;
+    transition: background 0.2s, border-left 0.2s;
+    border-left: 2px solid transparent;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 2px solid var(--text-secondary);
+}
+
+tbody tr.selected {
+    background: rgba(6, 182, 212, 0.05);
+    border-left: 2px solid var(--brand-cyan);
+}
+
+tbody td {
+    padding: 16px 24px;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.risk-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font-heading);
+    letter-spacing: 1px;
+}
+.risk-badge.critical { color: var(--alert-red); background: rgba(225, 29, 72, 0.1); }
+.risk-badge.high { color: var(--warn-yellow); background: rgba(245, 158, 11, 0.1); }
+.risk-badge.medium { color: var(--text-primary); background: rgba(255, 255, 255, 0.1); }
+.risk-badge.low { color: var(--text-muted); }
+
+/* ─── Right Column: AI Copilot ──────────────────────────── */
+.ai-copilot {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    position: sticky;
+    top: 96px;
+    padding: 24px;
+}
+
+.copilot-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.ai-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+}
+
+.copilot-header h2 {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.powered-by {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.copilot-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex: 1;
+    color: var(--text-muted);
+}
+
+.empty-icon {
+    font-size: 24px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.copilot-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.copilot-card {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.alert-card {
+    border-color: rgba(225, 29, 72, 0.2);
+    background: rgba(225, 29, 72, 0.02);
+}
+
+.alert-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--alert-red);
+    margin-bottom: 8px;
+}
+
+.risk-score-display {
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--text-primary);
+}
+
+.out-of {
+    font-size: 16px;
+    color: var(--text-muted);
+}
+
+.risk-meter {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin-top: 16px;
+    overflow: hidden;
+}
+
+.risk-meter-fill {
+    height: 100%;
+    background: var(--alert-red);
+    box-shadow: 0 0 10px var(--alert-red-glow);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.copilot-card h3 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.explanation-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+}
+
+.action-zone {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-decline {
+    background: rgba(225, 29, 72, 0.1);
+    color: var(--alert-red);
+    border: 1px solid rgba(225, 29, 72, 0.3);
+}
+.btn-decline:hover { background: rgba(225, 29, 72, 0.2); }
+
+.btn-approve {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-glass);
+}
+.btn-approve:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+
+.btn-scan {
+    background: var(--brand-cyan);
+    color: #000;
+    width: 100%;
+    margin-top: 12px;
+}
+.btn-scan:hover { box-shadow: 0 0 16px var(--brand-cyan-glow); }
+
+/* ─── Manual Checker Forms ──────────────────────────────── */
+.checker-section h3 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-glass);
+    border-radius: 4px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 13px;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--brand-cyan);
+}
+
+.checker-result {
+    font-size: 13px;
+    padding: 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 4px;
+    border: 1px solid var(--border-glass);
+}
+
+/* ─── Loading Spinner ───────────────────────────────────── */
+.loading-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px !important;
+}
+
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-glass);
+    border-top-color: var(--brand-cyan);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
