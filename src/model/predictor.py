@@ -22,8 +22,12 @@ def load_model():
         if not MODEL_PATH.exists():
             raise FileNotFoundError(f"Model not found at {MODEL_PATH}")
         _MODEL = joblib.load(MODEL_PATH)
-        # XGBoost stores feature names if trained with a dataframe/provided names
-        _FEATURE_NAMES = _MODEL.feature_names_in_
+        
+        # XGBoost was trained on a numpy array, so it doesn't have feature_names_in_
+        # We manually construct the feature names here based on the preprocessor
+        from src.config import PCA_FEATURES
+        _FEATURE_NAMES = PCA_FEATURES + ["Amount_scaled", "Time_hour", "Log_Amount"]
+        
     return _MODEL, _FEATURE_NAMES
 
 def get_risk_level(score: float) -> str:
@@ -37,14 +41,14 @@ def get_risk_level(score: float) -> str:
     else:
         return "Low"
 
-def get_top_risk_factors(transaction_features: np.ndarray, model) -> List[Dict]:
+def get_top_risk_factors(transaction_features: np.ndarray, model, feature_names: list) -> List[Dict]:
     """
     Determine the most important features contributing to THIS specific prediction.
     A simple approach: multiply feature values by global feature importance.
     (For a more advanced approach, use SHAP values).
     """
     importances = model.feature_importances_
-    names = model.feature_names_in_
+    names = feature_names
     
     # Simple proxy for local importance: value * global_importance
     # Note: This is a simplification. SHAP is better but heavier.
@@ -83,7 +87,7 @@ def predict_fraud(transaction: dict) -> dict:
     score = float(model.predict_proba(X)[0][1])
     
     risk_level = get_risk_level(score)
-    top_factors = get_top_risk_factors(X, model)
+    top_factors = get_top_risk_factors(X, model, feature_names)
     
     return {
         "risk_score": score,
